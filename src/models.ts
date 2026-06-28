@@ -7,43 +7,6 @@ export interface ModelInfo {
 }
 
 export class ModelManager {
-  private static readonly FALLBACK_MODELS: Record<LLMProvider, ModelInfo[]> = {
-    openai: [
-      { id: 'gpt-5.5', name: 'GPT-5.5' },
-      { id: 'gpt-5.4-mini', name: 'GPT-5.4 Mini' },
-      { id: 'o3-mini', name: 'o3 Mini' },
-      { id: 'o1-mini', name: 'o1 Mini' },
-      { id: 'gpt-4o-mini', name: 'GPT-4o Mini' }
-    ],
-    anthropic: [
-      { id: 'claude-sonnet-4-6', name: 'Claude 4.6 Sonnet' },
-      { id: 'claude-haiku-4-5', name: 'Claude 4.5 Haiku' },
-      { id: 'claude-opus-4-8', name: 'Claude 4.8 Opus' },
-      { id: 'claude-3-5-sonnet-latest', name: 'Claude 3.5 Sonnet' }
-    ],
-    google: [
-      { id: 'gemini-3.5-flash', name: 'Gemini 3.5 Flash' },
-      { id: 'gemini-3.1-pro-preview', name: 'Gemini 3.1 Pro Preview' },
-      { id: 'gemini-1.5-flash', name: 'Gemini 1.5 Flash' },
-      { id: 'gemini-1.5-pro', name: 'Gemini 1.5 Pro' }
-    ],
-    openrouter: [
-      { id: 'openrouter/free', name: 'Auto Free Router' },
-      { id: 'google/gemini-2.5-flash:free', name: 'Gemini 2.5 Flash (Free)' },
-      { id: 'meta-llama/llama-3-8b-instruct:free', name: 'Llama 3 8B Instruct (Free)' },
-      { id: 'deepseek/deepseek-chat', name: 'DeepSeek V3' }
-    ],
-    ollama: [
-      { id: 'llama3:latest', name: 'Llama 3 (Latest)' },
-      { id: 'gemma2:latest', name: 'Gemma 2 (Latest)' },
-      { id: 'mistral:latest', name: 'Mistral (Latest)' },
-      { id: 'phi3:latest', name: 'Phi 3 (Latest)' }
-    ]
-  };
-
-  public static getFallbackModels(provider: LLMProvider): ModelInfo[] {
-    return this.FALLBACK_MODELS[provider];
-  }
 
   public static async fetchModels(provider: LLMProvider, apiKey?: string): Promise<ModelInfo[]> {
     const baseUrl = ConfigManager.getBaseUrl(provider);
@@ -172,10 +135,10 @@ export class ModelManager {
         }
       }
     } catch (e) {
-      console.warn(`[Glow] Failed to dynamically fetch ${provider} models, falling back to static list.`, e);
+      console.warn(`[Glow] Failed to dynamically fetch ${provider} models.`, e);
     }
 
-    return this.getFallbackModels(provider);
+    return [];
   }
 
   public static async generateCommitMessage(
@@ -188,7 +151,11 @@ export class ModelManager {
   ): Promise<string> {
     const baseUrl = ConfigManager.getBaseUrl(provider);
     const temperature = ConfigManager.getTemperature();
-    const activeModel = model || this.getFallbackModels(provider)[0].id;
+    const activeModel = model;
+
+    if (!activeModel) {
+      throw new Error(`No model is configured for ${provider.toUpperCase()}. Please select a model first.`);
+    }
 
     switch (provider) {
       case 'openai':

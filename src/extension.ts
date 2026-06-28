@@ -95,7 +95,19 @@ export async function activate(context: vscode.ExtensionContext) {
       }
 
       const provider = ConfigManager.getProvider();
-      const model = ConfigManager.getModel() || ModelManager.getFallbackModels(provider)[0].id;
+      const model = ConfigManager.getModel();
+
+      if (!model) {
+        const action = await vscode.window.showErrorMessage(
+          `Glow: No model is selected for ${provider.toUpperCase()}. Please select a model first.`,
+          'Select Model'
+        );
+        if (action === 'Select Model') {
+          await vscode.commands.executeCommand('glow.selectModel');
+        }
+        return;
+      }
+
       const systemPrompt = ConfigManager.getSystemPrompt();
 
       // Retrieve API key if required
@@ -272,9 +284,12 @@ function cancelGeneration() {
 function updateStatusBar() {
   if (!statusBarItem) return;
   const provider = ConfigManager.getProvider();
-  const model = ConfigManager.getModel() || ModelManager.getFallbackModels(provider)[0].id;
-  statusBarItem.text = `$(sparkle) Glow: ${model}`;
-  statusBarItem.tooltip = `Glow: Active model is ${model} (${provider}). Click to select model.`;
+  const model = ConfigManager.getModel();
+  const displayText = model || '(Select Model...)';
+  statusBarItem.text = `$(sparkle) Glow: ${displayText}`;
+  statusBarItem.tooltip = model
+    ? `Glow: Active model is ${model} (${provider}). Click to select model.`
+    : `Glow: No model configured. Click to select model.`;
 }
 
 export function deactivate() {
@@ -314,14 +329,25 @@ async function selectModelForProvider(context: vscode.ExtensionContext, provider
     apiKey = await ensureApiKey(context, provider);
     if (!apiKey) {
       const choice = await vscode.window.showWarningMessage(
-        `Glow: API Key for ${provider.toUpperCase()} is required to fetch models dynamically. Would you like to select from the fallback models list?`,
-        'Yes, select fallback',
-        'Configure API Key'
+        `Glow: API Key for ${provider.toUpperCase()} is required to fetch models dynamically.`,
+        'Configure API Key',
+        'Enter Custom Model Name'
       );
       if (choice === 'Configure API Key') {
         await selectModelForProvider(context, provider);
         return;
-      } else if (choice !== 'Yes, select fallback') {
+      } else if (choice === 'Enter Custom Model Name') {
+        const customName = await vscode.window.showInputBox({
+          prompt: 'Enter the exact model identifier (e.g. gpt-4o-mini, claude-3-5-sonnet-latest)',
+          placeHolder: 'model-identifier'
+        });
+        if (!customName) return;
+        const modelId = customName.trim();
+        await ConfigManager.setModel(modelId);
+        updateStatusBar();
+        vscode.window.showInformationMessage(`Glow: Configured to use ${provider}/${modelId}`);
+        return;
+      } else {
         return; // user cancelled completely
       }
     }
@@ -346,9 +372,13 @@ async function selectModelForProvider(context: vscode.ExtensionContext, provider
     description: m.id
   }));
 
+  const placeholder = modelItems.length > 0
+    ? `Select model for ${providerLabel}`
+    : `No models found for ${providerLabel}. Enter a custom model name.`;
+
   const selectedModelItem = await vscode.window.showQuickPick(
     [...modelItems, { label: '$(edit) Enter custom model name...', id: 'custom', description: '' }],
-    { placeHolder: `Select model for ${providerLabel}` }
+    { placeHolder: placeholder }
   );
 
   if (!selectedModelItem) return;
