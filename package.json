@@ -1,0 +1,149 @@
+{
+  "name": "glow",
+  "displayName": "Glow",
+  "description": "A git commit message generator with multiple LLM provider support, dynamic model fetching, and project context awareness.",
+  "version": "1.0.0",
+  "publisher": "pinkpixel",
+  "icon": "icon.png",
+  "private": true,
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pinkpixel-dev/glow.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "AI",
+    "SCM Providers",
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "glow.generateCommitMessage",
+        "title": "Glow: Generate Commit Message",
+        "category": "Glow",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "glow.cancelGeneration",
+        "title": "Glow: Cancel Generation",
+        "category": "Glow",
+        "icon": "$(close)"
+      },
+      {
+        "command": "glow.selectModel",
+        "title": "Glow: Select Model / Provider",
+        "category": "Glow",
+        "icon": "$(list-unordered)"
+      },
+      {
+        "command": "glow.configureKeys",
+        "title": "Glow: Configure API Keys",
+        "category": "Glow",
+        "icon": "$(key)"
+      }
+    ],
+    "menus": {
+      "scm/title": [
+        {
+          "command": "glow.generateCommitMessage",
+          "when": "scmProvider == 'git' && !glow.generating",
+          "group": "navigation"
+        },
+        {
+          "command": "glow.cancelGeneration",
+          "when": "scmProvider == 'git' && glow.generating",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Glow",
+      "properties": {
+        "glow.provider": {
+          "type": "string",
+          "default": "openai",
+          "enum": ["openai", "anthropic", "google", "openrouter", "ollama"],
+          "markdownDescription": "LLM Provider to use for generating commit messages. If the provider requires an API key, you will be prompted. You can also manually [Configure API Keys](command:glow.configureKeys) directly."
+        },
+        "glow.model": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Specific model to use (leave blank to use provider default, or fetch dynamically). You can choose or refresh models interactively by clicking [Select Model / Provider](command:glow.selectModel) (API keys will be prompted if needed)."
+        },
+        "glow.systemPrompt": {
+          "type": "string",
+          "editPresentation": "multilineText",
+          "default": "You are a professional software engineer. Generate a concise and meaningful conventional commit message based on the provided staged diff and optional context.\n\nRules:\n- Use the Conventional Commits specification (e.g. feat(scope): description, fix: description, refactor: description, etc).\n- The description should be imperatively worded (e.g., 'add feature' not 'adds feature' or 'added feature').\n- Do not write any preamble, explanation, markdown formatting, or wrap in quotes. Just output the raw commit message.\n- Limit the first line to 72 characters or less.",
+          "description": "System prompt instructions used to style the commit message."
+        },
+        "glow.includeWorkspaceDocs": {
+          "type": "boolean",
+          "default": true,
+          "description": "If enabled, scans the workspace root for files like CHANGELOG.md, ROADMAP.md, or TODO.md to include as project context."
+        },
+        "glow.contextFiles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": ["CHANGELOG.md"],
+          "description": "List of specific files to scan for context in the workspace root."
+        },
+        "glow.temperature": {
+          "type": "number",
+          "default": 0.2,
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Temperature parameter for LLM generation."
+        },
+        "glow.openaiBaseUrl": {
+          "type": "string",
+          "default": "https://api.openai.com/v1",
+          "description": "Custom endpoint base URL for OpenAI API."
+        },
+        "glow.anthropicBaseUrl": {
+          "type": "string",
+          "default": "https://api.anthropic.com/v1",
+          "description": "Custom endpoint base URL for Anthropic API."
+        },
+        "glow.googleBaseUrl": {
+          "type": "string",
+          "default": "https://generativelanguage.googleapis.com",
+          "description": "Custom endpoint base URL for Google Gemini API."
+        },
+        "glow.openrouterBaseUrl": {
+          "type": "string",
+          "default": "https://openrouter.ai/api/v1",
+          "description": "Custom endpoint base URL for OpenRouter API."
+        },
+        "glow.ollamaBaseUrl": {
+          "type": "string",
+          "default": "http://localhost:11434",
+          "description": "Custom endpoint base URL for Ollama API."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.20.0",
+    "typescript": "^5.3.0"
+  },
+  "extensionDependencies": [
+    "vscode.git"
+  ]
+}

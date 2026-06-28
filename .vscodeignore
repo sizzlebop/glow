@@ -1,0 +1,12 @@
+src/**
+test/**
+.vscode/**
+node_modules/**
+package-lock.json
+tsconfig.json
+*.vsix
+*.log
+CHANGELOG.md
+MEMORY.md
+OVERVIEW.md
+ROADMAP.md

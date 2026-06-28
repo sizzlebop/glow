@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# build
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# local env files
+.env*.local
+
+# IDEs
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+# Other
+CHANGELOG.md
+MEMORY.md
+OVERVIEW.md
+ROADMAP.md
