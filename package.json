@@ -1,6 +1,6 @@
 {
-  "name": "glow",
-  "displayName": "Glow",
+  "name": "glow-commit-generator",
+  "displayName": "Glow: Git Commit Message Generator",
   "description": "A git commit message generator with multiple LLM provider support, dynamic model fetching, and project context awareness.",
   "version": "1.0.0",
   "publisher": "pinkpixel",

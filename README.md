@@ -1,4 +1,4 @@
-# Glow
+# Glow: Git Commit Message Generator
 
 <p align="center">
   <strong>Glow is a lightweight, zero-dependency VS Code extension that generates Git commit messages from staged diffs and local workspace context.</strong>
@@ -10,7 +10,7 @@
 
 -   **Zero Bloat:** Minimal, blazing-fast CommonJS bundle (under 10KB) compiled using `esbuild`. No webviews, database layers, or heavy client SDKs.
 -   **Five Core Providers:** OpenAI, Anthropic, Google Gemini, OpenRouter, and Ollama.
--   **Dynamic Model Fetching:** Pulls active, up-to-date lists of models straight from the provider APIs so you aren't stuck with hardcoded lists. Includes fallback defaults for offline use.
+-   **Dynamic Model Fetching:** Pulls active, up-to-date lists of models straight from the provider APIs so you aren't stuck with hardcoded lists.
 -   **Context Aware:** Optionally scans files like `CHANGELOG.md` or user-defined documentation in your workspace root, feeding the recent history to the LLM to align your commit message style and version numbers automatically.
 -   **Customizable Prompt:** Define your own system prompt and temperature parameters to enforce Conventional Commits or custom naming conventions.
 -   **Secure Key Storage:** Uses VS Code's native `SecretStorage` to keep your API keys safe.
